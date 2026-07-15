@@ -1,0 +1,58 @@
+Options -Indexes
+Options -MultiViews
+
+# ---------------------------------------------------------------------------
+# Never allow direct access to dotfiles (.env, .git, etc.) if one ever ends
+# up under a web-servable path by mistake. Works on both Apache 2.4 (Require)
+# and 2.2 (Order/Deny) without erroring on the other.
+# ---------------------------------------------------------------------------
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # If this app is served from a subdirectory rather than a vhost root,
+    # uncomment and set the base:
+    # RewriteBase /
+
+    # Serve real files/directories (css, js, uploaded images) directly, so
+    # they don't get rewritten into the front controller.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # -----------------------------------------------------------------------
+    # Host-based front-controller selection.
+    #
+    # The platform super-admin area lives on the "admin." host (e.g.
+    # admin.example.com) and must be served by platform.php; every other host
+    # is a tenant (resolved from its own subdomain, e.g. kpas.example.com) and
+    # is served by index.php. Both front controllers read the requested path
+    # from PATH_INFO, which the rewrites below preserve.
+    # -----------------------------------------------------------------------
+    RewriteCond %{HTTP_HOST} ^admin\. [NC]
+    RewriteRule ^(.*)$ platform.php/$1 [L]
+
+    # All other hosts: the tenant application front controller.
+    RewriteRule ^(.*)$ index.php/$1 [L]
+</IfModule>
+
+# If mod_rewrite is unavailable, fail loudly with a clear message rather than
+# silently serving a directory listing or the wrong file.
+<IfModule !mod_rewrite.c>
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    ErrorDocument 500 "Server misconfiguration: mod_rewrite is required."
+</IfModule>
+
+# Let the front controllers receive the trailing path as PATH_INFO.
+AcceptPathInfo On

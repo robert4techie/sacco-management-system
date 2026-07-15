@@ -1,0 +1,14 @@
+# Defense in depth: if the web server's document root is ever misconfigured to
+# point here (the project root) instead of public/, deny everything rather than
+# expose .env, database/schema.sql, includes/, storage/, etc. The correct
+# document root is always this project's public/ directory.
+#
+# Version-tolerant so it denies on both Apache 2.4 (Require) and 2.2
+# (Order/Deny) without erroring on whichever module is absent.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

@@ -1,0 +1,25 @@
+# Environment
+.env
+
+# Logs
+logs/
+*.log
+
+# Storage generated files
+storage/uploads/*
+storage/backups/*
+storage/receipts/*
+storage/statements/*
+
+# Database seed data
+database/seed_data.sql
+
+# Composer
+/vendor/
+
+# IDE
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

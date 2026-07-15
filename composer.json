@@ -1,0 +1,16 @@
+{
+    "require": {
+        "twilio/sdk": "^8.6",
+        "africastalking/africastalking": "^3.0",
+        "phpmailer/phpmailer": "^6.10",
+        "vlucas/phpdotenv": "^5.6"
+    },
+    "autoload": {
+        "files": [
+            "includes/functions.php"
+        ],
+        "psr-4": {
+            "App\\Core\\": "includes/core/"
+        }
+    }
+}
